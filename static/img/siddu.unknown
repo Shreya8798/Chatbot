@@ -1,0 +1,81 @@
+#include <stdio.h>
+#include <string.h>
+
+// Function prototypes
+void readStrings(char str[], char pat[], char rep[]);
+void findAndReplace(char str[], char pat[], char rep[]);
+int findPattern(char str[], char pat[], int start);
+
+int main() {
+    char str[100], pat[100], rep[100];
+
+    // Read main string, pattern string, and replace string
+    readStrings(str, pat, rep);
+
+    // Perform pattern matching operation
+    findAndReplace(str, pat, rep);
+
+    printf("Result: %s\n", str);
+
+    return 0;
+}
+
+// Function to read main string, pattern string, and replace string
+void readStrings(char str[], char pat[], char rep[]) {
+    printf("Enter the main string: ");
+    scanf("%s", str);
+    printf("Enter the pattern string: ");
+    scanf("%s", pat);
+    printf("Enter the replace string: ");
+    scanf("%s", rep);
+}
+
+// Function to find and replace all occurrences of pattern in main string
+void findAndReplace(char str[], char pat[], char rep[]) {
+    int patLen = strlen(pat);
+    int repLen = strlen(rep);
+    int strLen = strlen(str);
+
+    int index = 0;
+    while ((index = findPattern(str, pat, index)) != -1) {
+        // Replace pattern with replace string
+        for (int i = index; i < index + repLen; i++) {
+            str[i] = rep[i - index];
+        }
+        // Move index to the end of replacement string
+        index += repLen;
+        // Adjust string length
+        if (patLen != repLen) {
+            // Shift remaining characters if the replacement string length is different from pattern length
+            int shift = patLen - repLen;
+            for (int i = index; i <= strLen; i++) {
+                str[i] = str[i + shift];
+            }
+            strLen -= shift;
+        }
+    }
+
+    if (index == -1) {
+        printf("Pattern not found in the main string.\n");
+    }
+}
+
+// Function to find the first occurrence of pattern in main string starting from start index
+int findPattern(char str[], char pat[], int start) {
+    int strLen = strlen(str);
+    int patLen = strlen(pat);
+
+    for (int i = start; i <= strLen - patLen; i++) {
+        int j;
+        for (j = 0; j < patLen; j++) {
+            if (str[i + j] != pat[j]) {
+                break;
+            }
+        }
+        if (j == patLen) {
+            return i; // Pattern found
+        }
+    }
+
+    return -1; // Pattern not found
+}
